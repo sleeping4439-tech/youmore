@@ -7,6 +7,10 @@
  const overview=document.querySelector('#overview'),hint=document.querySelector('#view-hint');
  let zoom=1,viewX=0,viewY=0,viewMode='draw',centerX=.5,centerY=.5;const PAPER_RATIO=3,AREA_SCALE=Math.SQRT2*2;
  const wall=document.querySelector('#wall');
+ const fingers=new Map();let gesture=null;const TAP_DISTANCE=6;
+ const centroid=()=>{const p=[...fingers.values()];return [p.reduce((n,v)=>n+v.x,0)/p.length,p.reduce((n,v)=>n+v.y,0)/p.length];};
+ function pan(dx,dy){const r=canvas.getBoundingClientRect(),w=r.width*zoom,h=w/PAPER_RATIO;centerX=viewX+r.width/(2*w)-dx/w;centerY=viewY+r.height/(2*h)-dy/h;layoutView(r);render();}
+ function cancelStroke(){active=null;pointer=null;render();}
  function layoutView(r){
   if(viewMode==='overview'){zoom=1;viewX=0;viewY=0;return;}
   zoom=Math.max(3.2,PAPER_RATIO*r.height/r.width*1.08,2800/r.width);
@@ -16,15 +20,15 @@
  function setView(mode,center=null){
   if(active)end();if(center){centerX=center[0];centerY=center[1];}
   viewMode=mode;wall.classList.toggle('overview',mode==='overview');
-  canvas.setAttribute('aria-label',mode==='overview'?'壁全体。描きたい場所をタップすると拡大します。':'共有の壁。ここに自由に描けます。');
+  canvas.setAttribute('aria-label',mode==='overview'?'壁全体。描きたい場所をタップすると拡大します。':'共有の壁。タップで全体表示。指1本で描き、2本で移動。');
   overview.textContent=mode==='overview'?'描く':'全体';
   overview.setAttribute('aria-label',mode==='overview'?'描画に戻る':'壁全体を見る');
   overview.setAttribute('aria-pressed',String(mode==='overview'));
-  hint.textContent=mode==='overview'?'描きたい場所をタップ。':'描画モード。';
+  hint.textContent=mode==='overview'?'描きたい場所をタップ。':'指1本で描く、2本で移動、タップで全体。';
   size();
  }
  overview.addEventListener('click',()=>setView(viewMode==='overview'?'draw':'overview'));
- canvas.addEventListener('keydown',e=>{if(e.key==='Enter'&&viewMode==='overview'){e.preventDefault();setView('draw');}if(e.key==='Escape'){e.preventDefault();setView(viewMode==='overview'?'draw':'overview');}});
+ canvas.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setView(viewMode==='overview'?'draw':'overview');}if(viewMode==='draw'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();pan(e.key==='ArrowLeft'?100:e.key==='ArrowRight'?-100:0,e.key==='ArrowUp'?100:e.key==='ArrowDown'?-100:0);}if(e.key==='Escape'){e.preventDefault();setView(viewMode==='overview'?'draw':'overview');}});
  const pointCount=()=>draft.reduce((n,s)=>n+s.points.length,0)+(active?.points.length||0);
  function controls(){save.disabled=saving||sheet===null||(!draft.length&&!pending);document.querySelector('#undo').disabled=saving||!!pending||!draft.length;document.querySelector('#clear').disabled=saving||!!pending||!draft.length;}
  function stroke(s){const w=canvas.clientWidth*zoom,h=w/PAPER_RATIO;ctx.strokeStyle=ctx.fillStyle=s.color==="#ad2334"?"#E94D32":s.color;ctx.lineWidth=w/(1800*AREA_SCALE)*4.4;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();s.points.forEach((p,i)=>i?ctx.lineTo((p[0]-viewX)*w,(p[1]-viewY)*h):ctx.moveTo((p[0]-viewX)*w,(p[1]-viewY)*h));if(s.points.length===1){ctx.arc((s.points[0][0]-viewX)*w,(s.points[0][1]-viewY)*h,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();}else ctx.stroke();}
@@ -32,9 +36,42 @@
  function size(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);if(!r.width||!r.height)return;layoutView(r);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);render();}
  function point(e){const r=canvas.getBoundingClientRect();return [Math.max(0,Math.min(1,viewX+(e.clientX-r.left)/(r.width*zoom))),Math.max(0,Math.min(1,viewY+(e.clientY-r.top)/(r.width*zoom/PAPER_RATIO)))].map(v=>Math.round(v*10000)/10000);}
  function end(){if(active)draft.push(active);active=null;pointer=null;render();}
- canvas.addEventListener('pointerdown',e=>{if(pointer!==null||saving||pending||(e.pointerType==='mouse'&&e.button!==0))return;if(viewMode==='overview'){setView('draw',point(e));return;}if(draft.length>=40||pointCount()>=1600){status.textContent='いったん「残す」を押してから、続きをどうぞ。';return;}pointer=e.pointerId;canvas.setPointerCapture(pointer);active={color,points:[point(e)]};render();});
- canvas.addEventListener('pointermove',e=>{if(e.pointerId!==pointer||!active)return;if(active.points.length>=300||pointCount()>=1600){end();status.textContent='いったん「残す」を押してから、続きをどうぞ。';return;}const p=point(e),last=active.points.at(-1);if(Math.hypot(p[0]-last[0],p[1]-last[1])>.0006){active.points.push(p);render();}});
- for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===pointer)end();});
+ canvas.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);
+  if(fingers.size>1){
+   cancelStroke();gesture={kind:viewMode==='draw'?'pan':'blocked',last:centroid()};wall.classList.toggle('panning',viewMode==='draw');return;
+  }
+  gesture={kind:e.shiftKey&&viewMode==='draw'?'pan':'tap',id:e.pointerId,x:e.clientX,y:e.clientY,start:point(e),last:centroid()};
+  if(gesture.kind==='pan')wall.classList.add('panning');
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(!fingers.has(e.pointerId)||!gesture)return;
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(gesture.kind==='pan'){const p=centroid();if(viewMode==='draw')pan(p[0]-gesture.last[0],p[1]-gesture.last[1]);gesture.last=p;return;}
+  if(gesture.kind==='blocked'||gesture.id!==e.pointerId)return;
+  if(gesture.kind==='tap'){
+   if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<TAP_DISTANCE)return;
+   if(viewMode==='overview'||saving||pending){gesture.kind='blocked';return;}
+   if(draft.length>=40||pointCount()>=1600){gesture.kind='blocked';status.textContent='いったん「残す」を押してから、続きをどうぞ。';return;}
+   gesture.kind='draw';pointer=e.pointerId;active={color,points:[gesture.start]};
+  }
+  if(gesture.kind!=='draw'||e.pointerId!==pointer||!active)return;
+  if(active.points.length>=300||pointCount()>=1600){end();gesture.kind='blocked';status.textContent='いったん「残す」を押してから、続きをどうぞ。';return;}
+  const p=point(e),last=active.points.at(-1);if(Math.hypot(p[0]-last[0],p[1]-last[1])>.0006)active.points.push(p);render();
+ });
+ function release(e){
+  if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);
+  if(gesture?.kind==='pan'||gesture?.kind==='blocked'){
+   if(fingers.size>=2){gesture.last=centroid();return;}
+   if(fingers.size){gesture.kind='blocked';return;}
+  }else if(gesture?.id===e.pointerId){
+   if(gesture.kind==='draw'){if(e.type==='pointerup')end();else cancelStroke();}
+   else if(gesture.kind==='tap'&&e.type==='pointerup'&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<TAP_DISTANCE){setView(viewMode==='overview'?'draw':'overview',viewMode==='overview'?point(e):null);}
+  }
+  if(!fingers.size){gesture=null;wall.classList.remove('panning');}
+ }
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,release);
  document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{color=b.dataset.color;document.querySelectorAll('[data-color]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
  document.querySelector('#undo').addEventListener('click',()=>{if(!saving&&!pending){draft.pop();render();}});
  document.querySelector('#clear').addEventListener('click',()=>{if(!saving&&!pending){draft=[];active=null;pointer=null;render();status.textContent='まだ残していない線だけを消しました。';}});
