@@ -42,19 +42,21 @@ html.intro-active{overflow:hidden}
 .opening-cutout{transform-box:fill-box;transform-origin:center;transform:translateY(-480%);opacity:0;animation:opening-drop .82s linear .40s forwards}
 .opening-drop-exterior{opacity:1;animation:opening-exterior .82s linear .40s forwards}
 .opening-halo{transform-box:fill-box;transform-origin:center;opacity:0;animation:opening-halo .75s cubic-bezier(.16,.66,.25,1) 1.10s forwards}
-.opening-wordmark{opacity:0;filter:blur(20px);animation:opening-wordmark 1.10s ease-in-out 1.23s forwards}
+.opening-wordmark{opacity:0;filter:url(#youmore-ink-only) blur(20px);animation:opening-wordmark 1.10s ease-in-out 1.23s forwards}
 .opening-skip{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));border:0;background:transparent;min-height:44px;padding:10px;font-size:12px;letter-spacing:.1em;color:var(--muted);cursor:pointer}
 .opening-skip:hover{color:var(--red)}
 @keyframes opening-drop{0%{transform:translateY(-480%);opacity:0}12%{transform:translateY(-470%);opacity:1;animation-timing-function:cubic-bezier(.34,.02,.78,.65)}86%{transform:translateY(3%);opacity:1;animation-timing-function:ease-out}100%{transform:translateY(0);opacity:1}}
 @keyframes opening-exterior{0%,80%{opacity:1}100%{opacity:0}}
 @keyframes opening-halo{0%{opacity:0;transform:scale(1)}25%{opacity:.27}100%{opacity:0;transform:scale(1.32)}}
-@keyframes opening-wordmark{0%{opacity:0;filter:blur(20px)}30%{opacity:.23;filter:blur(15px)}65%{opacity:.72;filter:blur(5px)}100%{opacity:1;filter:blur(0)}}
+@keyframes opening-wordmark{0%{opacity:0;filter:url(#youmore-ink-only) blur(20px)}30%{opacity:.23;filter:url(#youmore-ink-only) blur(15px)}65%{opacity:.72;filter:url(#youmore-ink-only) blur(5px)}100%{opacity:1;filter:url(#youmore-ink-only) blur(0)}}
 @keyframes opening-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){html.intro-active{overflow:visible}.intro-active .opening{display:none}}
 
 
 /* Image colors: selectively warm red hues, retaining other colors and original files. */
 img{filter:url(#youmore-vermilion)}
+
+.brand-logo image{filter:url(#youmore-ink-only)}
 </style>
 </head>
 <body><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none;overflow:hidden"><defs><filter id="youmore-vermilion" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
@@ -65,7 +67,7 @@ img{filter:url(#youmore-vermilion)}
 <feComposite in="redGreen" in2="redBlue" operator="in" result="redChroma"/><feComposite in="hue" in2="nonPurple" operator="in" result="redHue"/><feComposite in="redChroma" in2="redHue" operator="in" result="redMask"/>
 <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  .32 .68 0 0 0  .13 0 .87 0 0  0 0 0 1 0" result="vermilion"/>
 <feComposite in="vermilion" in2="redMask" operator="in" result="tinted"/><feComposite in="SourceGraphic" in2="redMask" operator="out" result="original"/><feComposite in="tinted" in2="original" operator="arithmetic" k2="1" k3="1"/>
-</filter></defs></svg><div class="opening" id="opening" role="dialog" aria-modal="true" aria-label="オープニング">
+</filter><filter id="youmore-ink-only" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.35 0 0 1 0"/></filter></defs></svg><div class="opening" id="opening" role="dialog" aria-modal="true" aria-label="オープニング">
  <div class="opening-stage" aria-hidden="true">
   <svg class="opening-logo" viewBox="0 0 1953 805" aria-hidden="true">
    <defs>
