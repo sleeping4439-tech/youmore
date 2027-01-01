@@ -19,7 +19,7 @@
 }catch(e){}})();
 </script>
 <style>
-:root{--paper:#faf8f4;--ink:#1c1918;--red:#d4000d;--line:#292524;--muted:#6a625d;--pad:clamp(22px,5vw,72px)}
+:root{--paper:#faf8f4;--ink:#1c1918;--red:#B83D28;--line:#292524;--muted:#6a625d;--pad:clamp(22px,5vw,72px)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;-webkit-text-size-adjust:100%}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:5px}[hidden]{display:none!important}img{display:block;max-width:100%}
 .wrap{max-width:1440px;margin:0 auto;padding:0 var(--pad)}.skip{position:absolute;left:16px;top:-100px;background:var(--paper);z-index:10;padding:12px}.skip:focus{top:12px}
 .topbar{min-height:86px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px}
@@ -52,9 +52,20 @@ html.intro-active{overflow:hidden}
 @keyframes opening-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){html.intro-active{overflow:visible}.intro-active .opening{display:none}}
 
+
+/* Image colors: selectively warm red hues, retaining other colors and original files. */
+img{filter:url(#youmore-vermilion)}
 </style>
 </head>
-<body><div class="opening" id="opening" role="dialog" aria-modal="true" aria-label="オープニング">
+<body><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none;overflow:hidden"><defs><filter id="youmore-vermilion" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  6 -6 0 0 -.17" result="redGreen"/>
+<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  6 0 -6 0 -.14" result="redBlue"/>
+<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.5 -10 8.5 0 0" result="hue"/>
+<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 3 -8 0 -.08" result="nonPurple"/>
+<feComposite in="redGreen" in2="redBlue" operator="in" result="redChroma"/><feComposite in="hue" in2="nonPurple" operator="in" result="redHue"/><feComposite in="redChroma" in2="redHue" operator="in" result="redMask"/>
+<feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  .32 .68 0 0 0  .13 0 .87 0 0  0 0 0 1 0" result="vermilion"/>
+<feComposite in="vermilion" in2="redMask" operator="in" result="tinted"/><feComposite in="SourceGraphic" in2="redMask" operator="out" result="original"/><feComposite in="tinted" in2="original" operator="arithmetic" k2="1" k3="1"/>
+</filter></defs></svg><div class="opening" id="opening" role="dialog" aria-modal="true" aria-label="オープニング">
  <div class="opening-stage" aria-hidden="true">
   <svg class="opening-logo" viewBox="0 0 1953 805" aria-hidden="true">
    <defs>
