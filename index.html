@@ -36,21 +36,19 @@ main{max-width:1120px;margin:auto}.feature{padding:28px 0 48px}.updated{font-siz
 /* Opening animation: a sun, a drop of negative space, then the wordmark. */
 html.intro-active{overflow:hidden}
 .opening{display:none;position:fixed;inset:0;z-index:9999;background:var(--paper);align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
-.intro-active .opening{display:flex;animation:opening-out .55s ease 2.35s forwards}
+.intro-active .opening{display:flex;animation:opening-out .55s ease 2.70s forwards}
 .opening-stage{position:relative;width:min(86vw,620px);display:grid;place-items:center}
 .opening-logo{display:block;width:100%;height:auto;overflow:visible}
 .opening-cutout{transform-box:fill-box;transform-origin:center;transform:translateY(-480%);opacity:0;animation:opening-drop .82s linear .40s forwards}
 .opening-drop-exterior{opacity:1;animation:opening-exterior .82s linear .40s forwards}
 .opening-halo{transform-box:fill-box;transform-origin:center;opacity:0;animation:opening-halo .75s cubic-bezier(.16,.66,.25,1) 1.10s forwards}
-.opening-ink-reveal{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:opening-ink .65s cubic-bezier(.22,.73,.32,1) 1.25s forwards}
-.opening-wordmark{opacity:0;animation:opening-wordmark .32s ease-out 1.25s forwards}
+.opening-wordmark{opacity:0;filter:blur(20px);animation:opening-wordmark 1.10s ease-in-out 1.23s forwards}
 .opening-skip{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));border:0;background:transparent;min-height:44px;padding:10px;font-size:12px;letter-spacing:.1em;color:var(--muted);cursor:pointer}
 .opening-skip:hover{color:var(--red)}
 @keyframes opening-drop{0%{transform:translateY(-480%);opacity:0}12%{transform:translateY(-470%);opacity:1;animation-timing-function:cubic-bezier(.34,.02,.78,.65)}86%{transform:translateY(3%);opacity:1;animation-timing-function:ease-out}100%{transform:translateY(0);opacity:1}}
 @keyframes opening-exterior{0%,80%{opacity:1}100%{opacity:0}}
 @keyframes opening-halo{0%{opacity:0;transform:scale(1)}25%{opacity:.27}100%{opacity:0;transform:scale(1.32)}}
-@keyframes opening-ink{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes opening-wordmark{from{opacity:0}to{opacity:1}}
+@keyframes opening-wordmark{0%{opacity:0;filter:blur(20px)}30%{opacity:.23;filter:blur(15px)}65%{opacity:.72;filter:blur(5px)}100%{opacity:1;filter:blur(0)}}
 @keyframes opening-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){html.intro-active{overflow:visible}.intro-active .opening{display:none}}
 
@@ -62,10 +60,9 @@ html.intro-active{overflow:hidden}
    <defs>
     <mask id="opening-logo-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1953" height="805"><rect width="1953" height="805" fill="white"/><path class="opening-cutout" d="M1055 570 C1040 609 990 652 990 691 C990 728 1019 755 1055 755 C1091 755 1120 728 1120 691 C1120 652 1070 609 1055 570 Z" fill="black"/></mask>
     <mask id="opening-drop-outside" maskUnits="userSpaceOnUse" x="0" y="-500" width="1953" height="1800"><rect x="0" y="-500" width="1953" height="1800" fill="white"/><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="black"/></mask>
-    <clipPath id="opening-ink-clip" clipPathUnits="userSpaceOnUse"><rect class="opening-ink-reveal" x="0" y="0" width="1953" height="805"/></clipPath>
    </defs>
    <ellipse class="opening-halo" cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="none" stroke="#df0012" stroke-width="5"/>
-   <g mask="url(#opening-logo-cutout)"><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="#df0012"/><g clip-path="url(#opening-ink-clip)"><image class="opening-wordmark" href="assets/editorial/logo_yuumore_previous.png" width="1953" height="805"/></g></g>
+   <g mask="url(#opening-logo-cutout)"><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="#df0012"/><image class="opening-wordmark" href="assets/editorial/logo_yuumore_previous.png" width="1953" height="805"/></g>
    <g class="opening-drop-exterior" mask="url(#opening-drop-outside)"><path class="opening-cutout" d="M1055 570 C1040 609 990 652 990 691 C990 728 1019 755 1055 755 C1091 755 1120 728 1120 691 C1120 652 1070 609 1055 570 Z" fill="#df0012"/></g>
   </svg>
  </div>
@@ -86,7 +83,7 @@ html.intro-active{overflow:hidden}
  opening.addEventListener('animationend',event=>{if(event.animationName==='opening-out')finish()});
  skip.addEventListener('click',finish);
  document.addEventListener('keydown',onKey);
- window.setTimeout(finish,3200);
+ window.setTimeout(finish,3450);
  window.addEventListener('pagehide',finish,{once:true});
 })();
 </script>
