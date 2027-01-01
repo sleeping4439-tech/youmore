@@ -6,6 +6,18 @@
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="ゆうもれ。言い漏らしたこと、埋もれていたこと。企画記事と小さな遊びの個人サイト。">
 <title>ゆうもれ | YOU MORE</title>
+<script>
+/* Show once per browser; the query parameter permits deliberate previews. */
+(()=>{try{
+ const preview=new URLSearchParams(location.search).get('intro')==='1';
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||(!preview&&location.hash))return;
+ const key='youmore.intro.seen.v1';
+ if(!preview){try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch(e){return}}}
+ document.documentElement.classList.add('intro-active');
+ /* Safety net: even if the following script fails, the page cannot stay covered. */
+ window.setTimeout(()=>document.documentElement.classList.remove('intro-active'),3600);
+}catch(e){}})();
+</script>
 <style>
 :root{--paper:#faf8f4;--ink:#1c1918;--red:#d4000d;--line:#292524;--muted:#6a625d;--pad:clamp(22px,5vw,72px)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;-webkit-text-size-adjust:100%}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:5px}[hidden]{display:none!important}img{display:block;max-width:100%}
@@ -20,9 +32,53 @@ main{max-width:1120px;margin:auto}.feature{padding:28px 0 48px}.updated{font-siz
 .more-links{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:40px 0 48px}.more-link{display:grid;grid-template-columns:minmax(100px,155px) 1fr auto;align-items:center;gap:20px;min-width:0}.more-link img{width:100%;aspect-ratio:1.9/1;object-fit:contain;background:#f1e9e2}.more-label{font-size:clamp(13px,1.6vw,20px);font-weight:700;letter-spacing:.06em;white-space:nowrap}.more-label b{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:1.35em;margin-right:6px}.more-link:hover{color:var(--red)}.more-arrow{font-size:19px;color:var(--red)}footer{border-top:1px solid var(--line);text-align:center;padding:24px 0;font-size:11px;letter-spacing:.1em}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:700px){:root{--pad:20px}.topbar{min-height:64px}.brand-logo{width:101px}.topnav{gap:13px;font-size:15px}.topnav a{min-width:38px}.feature{padding:22px 0 28px}.updated{margin-bottom:20px;font-size:11px}.essay-thumb-card,.essay-thumb-card.is-enhanced{grid-template-columns:1fr;grid-template-areas:"image" "copy";gap:14px}.essay-thumb-card:not(.is-enhanced){grid-template-areas:"image" "title" "date";gap:12px}.feature-copy{gap:12px;padding:0 0 4px}.essay-thumb-title{font-size:clamp(22px,6.1vw,30px)}.feature-lead{font-size:13px;line-height:1.8}.feature-cta{margin-top:2px}.feature-controls{margin-top:18px;gap:8px}.feature-dots button{min-width:30px}.archive{margin-top:9px}.archive-grid{grid-template-columns:1fr;gap:18px}.archive-card{display:grid;grid-template-columns:116px minmax(0,1fr);grid-template-areas:"image title" "image date";column-gap:12px;row-gap:4px;align-items:center}.archive-card img{grid-area:image}.archive-card strong{grid-area:title;align-self:end;font-size:13px}.archive-card time{grid-area:date;align-self:start}.more-links{grid-template-columns:1fr;gap:0;padding:15px 0 28px}.more-link{grid-template-columns:100px 1fr auto;gap:14px;padding:14px 0}.more-link+.more-link{border-top:1px solid #d8d0c9}.more-label{font-size:15px}footer{padding:20px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Opening animation */
+html.intro-active{overflow:hidden}
+.opening{display:none;position:fixed;inset:0;z-index:9999;background:var(--paper);align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
+.intro-active .opening{display:flex;animation:opening-out .55s ease 2.18s forwards}
+.opening-stage{position:relative;width:min(70vw,440px);aspect-ratio:1/1;display:grid;place-items:center}
+.opening-drop{position:absolute;left:50%;top:50%;width:clamp(32px,7vw,66px);height:auto;overflow:visible;transform-origin:center center;opacity:0;animation:opening-drop .92s cubic-bezier(.42,0,.65,1) forwards}
+.opening-wave{position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;border:2px solid var(--red);border-radius:50%;opacity:0;animation:opening-wave .92s cubic-bezier(.13,.67,.23,1) .67s forwards}
+.opening-wave.second{animation-delay:.83s;border-width:1px}
+.opening-logo{position:relative;width:100%;height:auto;opacity:0;transform:scale(.86);animation:opening-mark .82s cubic-bezier(.16,1,.3,1) .78s forwards}
+.opening-skip{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));border:0;background:transparent;min-height:44px;padding:10px;font-size:12px;letter-spacing:.1em;color:var(--muted);cursor:pointer}
+.opening-skip:hover{color:var(--red)}
+@keyframes opening-drop{0%{opacity:1;transform:translate(-50%,-62vh) scale(.65,1.3)}65%{opacity:1;transform:translate(-50%,-50%) scale(.77,1.17)}85%{opacity:1;transform:translate(-50%,-42%) scale(1.45,.35)}100%{opacity:0;transform:translate(-50%,-42%) scale(1.7,.12)}}
+@keyframes opening-wave{0%{opacity:.55;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(5.4)}}
+@keyframes opening-mark{from{opacity:0;transform:scale(.86) rotate(-3deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes opening-out{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){html.intro-active{overflow:visible}.intro-active .opening{display:none}}
+
 </style>
 </head>
-<body><a class="skip" href="#main">本文へ</a>
+<body><div class="opening" id="opening" role="dialog" aria-modal="true" aria-label="オープニング">
+ <div class="opening-stage" aria-hidden="true">
+  <svg class="opening-drop" viewBox="0 0 132 188"><path d="M66 2C53 39 2 84 2 126C2 161 31 187 66 187S130 161 130 126C130 84 79 39 66 2Z" fill="#df0012"/></svg>
+  <span class="opening-wave"></span><span class="opening-wave second"></span><svg class="opening-logo" viewBox="0 0 1953 805" aria-hidden="true"><defs><mask id="opening-logo-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1953" height="805"><rect width="1953" height="805" fill="white"/><path d="M1055 570 C1040 609 990 652 990 691 C990 728 1019 755 1055 755 C1091 755 1120 728 1120 691 C1120 652 1070 609 1055 570 Z" fill="black"/></mask></defs><g mask="url(#opening-logo-cutout)"><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="#df0012"/><image href="assets/editorial/logo_yuumore_previous.png" width="1953" height="805"/></g></svg>
+ </div>
+ <button class="opening-skip" type="button">SKIP →</button>
+</div>
+<script>
+(()=>{
+ const root=document.documentElement, opening=document.getElementById('opening');
+ if(!root.classList.contains('intro-active')){opening.remove();return}
+ const skip=opening.querySelector('button');
+ let done=false;
+ function finish(event){
+   if(done)return;done=true;root.classList.remove('intro-active');opening.remove();
+   document.removeEventListener('keydown',onKey);
+   if(event?.type==='click'||event?.type==='keydown'){const main=document.getElementById('main');if(main){main.setAttribute('tabindex','-1');main.focus({preventScroll:true})}}
+ }
+ function onKey(event){if(event.key==='Escape'){event.preventDefault();finish(event)}else if(event.key==='Tab'){event.preventDefault();skip.focus()}}
+ opening.addEventListener('animationend',event=>{if(event.animationName==='opening-out')finish()});
+ skip.addEventListener('click',finish);
+ document.addEventListener('keydown',onKey);
+ window.setTimeout(finish,3000);
+ window.addEventListener('pagehide',finish,{once:true});
+})();
+</script>
+<a class="skip" href="#main">本文へ</a>
 <div class="wrap">
 <header class="topbar"><h1 class="brand"><a href="index.html" aria-label="ゆうもれ トップ"><svg class="brand-logo" viewBox="0 0 1953 805" role="img" aria-label="ゆうもれ"><defs><mask id="small-logo-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1953" height="805"><rect width="1953" height="805" fill="white"/><path d="M1055 570 C1040 609 990 652 990 691 C990 728 1019 755 1055 755 C1091 755 1120 728 1120 691 C1120 652 1070 609 1055 570 Z" fill="black"/></mask></defs><g mask="url(#small-logo-cutout)"><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="#df0012"/><image href="assets/editorial/logo_yuumore_previous.png" width="1953" height="805"/></g></svg></a></h1><nav class="topnav" aria-label="メインナビゲーション"><a href="canvas.html" aria-label="遊 CANVAS">遊</a><a href="about.html" aria-label="在 ABOUT">在</a></nav></header>
 <main id="main">
