@@ -42,13 +42,13 @@ html.intro-active{overflow:hidden}
 .opening-cutout{transform-box:fill-box;transform-origin:center;transform:translateY(-480%);opacity:0;animation:opening-drop .82s linear .40s forwards}
 .opening-drop-exterior{opacity:1;animation:opening-exterior .82s linear .40s forwards}
 .opening-halo{transform-box:fill-box;transform-origin:center;opacity:0;animation:opening-halo .75s cubic-bezier(.16,.66,.25,1) 1.10s forwards}
-.opening-wordmark{opacity:0;filter:url(#youmore-ink-only) blur(20px);animation:opening-wordmark 1.10s ease-in-out 1.23s forwards}
+.opening-wordmark{opacity:0;filter:blur(20px);animation:opening-wordmark 1.10s ease-in-out 1.23s forwards}
 .opening-skip{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));border:0;background:transparent;min-height:44px;padding:10px;font-size:12px;letter-spacing:.1em;color:var(--muted);cursor:pointer}
 .opening-skip:hover{color:var(--red)}
 @keyframes opening-drop{0%{transform:translateY(-480%);opacity:0}12%{transform:translateY(-470%);opacity:1;animation-timing-function:cubic-bezier(.34,.02,.78,.65)}86%{transform:translateY(3%);opacity:1;animation-timing-function:ease-out}100%{transform:translateY(0);opacity:1}}
 @keyframes opening-exterior{0%,80%{opacity:1}100%{opacity:0}}
 @keyframes opening-halo{0%{opacity:0;transform:scale(1)}25%{opacity:.27}100%{opacity:0;transform:scale(1.32)}}
-@keyframes opening-wordmark{0%{opacity:0;filter:url(#youmore-ink-only) blur(20px)}30%{opacity:.23;filter:url(#youmore-ink-only) blur(15px)}65%{opacity:.72;filter:url(#youmore-ink-only) blur(5px)}100%{opacity:1;filter:url(#youmore-ink-only) blur(0)}}
+@keyframes opening-wordmark{0%{opacity:0;filter:blur(20px)}30%{opacity:.23;filter:blur(15px)}65%{opacity:.72;filter:blur(5px)}100%{opacity:1;filter:blur(0)}}
 @keyframes opening-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){html.intro-active{overflow:visible}.intro-active .opening{display:none}}
 
@@ -56,7 +56,7 @@ html.intro-active{overflow:hidden}
 /* Image colors: selectively warm red hues, retaining other colors and original files. */
 img{filter:url(#youmore-vermilion)}
 
-.brand-logo image{filter:url(#youmore-ink-only)}
+
 </style>
 </head>
 <body><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none;overflow:hidden"><defs><filter id="youmore-vermilion" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
@@ -75,7 +75,7 @@ img{filter:url(#youmore-vermilion)}
     <mask id="opening-drop-outside" maskUnits="userSpaceOnUse" x="0" y="-500" width="1953" height="1800"><rect x="0" y="-500" width="1953" height="1800" fill="white"/><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="black"/></mask>
    </defs>
    <ellipse class="opening-halo" cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="none" stroke="#E94D32" stroke-width="5"/>
-   <g mask="url(#opening-logo-cutout)"><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="#E94D32"/><image class="opening-wordmark" href="assets/editorial/logo_yuumore_previous.png" width="1953" height="805"/></g>
+   <g mask="url(#opening-logo-cutout)"><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="#E94D32"/><image class="opening-wordmark" href="assets/editorial/logo_wordmark_ink.png" width="1953" height="805"/></g>
    <g class="opening-drop-exterior" mask="url(#opening-drop-outside)"><path class="opening-cutout" d="M1055 570 C1040 609 990 652 990 691 C990 728 1019 755 1055 755 C1091 755 1120 728 1120 691 C1120 652 1070 609 1055 570 Z" fill="#E94D32"/></g>
   </svg>
  </div>
@@ -102,7 +102,7 @@ img{filter:url(#youmore-vermilion)}
 </script>
 <a class="skip" href="#main">本文へ</a>
 <div class="wrap">
-<header class="topbar"><h1 class="brand"><a href="index.html" aria-label="ゆうもれ トップ"><svg class="brand-logo" viewBox="0 0 1953 805" role="img" aria-label="ゆうもれ"><defs><mask id="small-logo-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1953" height="805"><rect width="1953" height="805" fill="white"/><path d="M1055 570 C1040 609 990 652 990 691 C990 728 1019 755 1055 755 C1091 755 1120 728 1120 691 C1120 652 1070 609 1055 570 Z" fill="black"/></mask></defs><g mask="url(#small-logo-cutout)"><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="#E94D32"/><image href="assets/editorial/logo_yuumore_previous.png" width="1953" height="805"/></g></svg></a></h1><nav class="topnav" aria-label="メインナビゲーション"><a href="canvas.html" aria-label="遊 CANVAS">遊</a><a href="about.html" aria-label="在 ABOUT">在</a></nav></header>
+<header class="topbar"><h1 class="brand"><a href="index.html" aria-label="ゆうもれ トップ"><svg class="brand-logo" viewBox="0 0 1953 805" role="img" aria-label="ゆうもれ"><defs><mask id="small-logo-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1953" height="805"><rect width="1953" height="805" fill="white"/><path d="M1055 570 C1040 609 990 652 990 691 C990 728 1019 755 1055 755 C1091 755 1120 728 1120 691 C1120 652 1070 609 1055 570 Z" fill="black"/></mask></defs><g mask="url(#small-logo-cutout)"><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="#E94D32"/><image href="assets/editorial/logo_wordmark_ink.png" width="1953" height="805"/></g></svg></a></h1><nav class="topnav" aria-label="メインナビゲーション"><a href="canvas.html" aria-label="遊 CANVAS">遊</a><a href="about.html" aria-label="在 ABOUT">在</a></nav></header>
 <main id="main">
 <section class="feature" aria-label="おすすめの記事" aria-roledescription="カルーセル">
 <p class="updated"><time id="updated-date" datetime="2027-01-01">2027.01.01</time>更新</p>
