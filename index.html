@@ -90,6 +90,17 @@ img{filter:url(#youmore-vermilion)}
 .skip{z-index:60}
 @media(max-width:700px){:root{--header-h:64px}}
 
+
+/* Gentle carousel crossfade, without changing the height of the feature. */
+.essay-thumb-strip.is-rotating{display:grid}
+.essay-thumb-strip.is-rotating>.essay-thumb-card{grid-area:1 / 1;position:relative}
+.essay-thumb-strip.is-rotating>.essay-thumb-card.is-outgoing{z-index:1;pointer-events:none}
+.essay-thumb-strip.is-rotating>.essay-thumb-card.is-current{z-index:2}
+.feature-stage::before{transition:background-color .8s ease-in-out,box-shadow .8s ease-in-out}
+.feature-controls .rotation-toggle{font-size:15px;min-width:36px;opacity:.85}
+.feature-controls .rotation-toggle:hover{opacity:1}
+@media(prefers-reduced-motion:reduce){.feature-stage::before{transition:none}}
+
 </style>
 </head>
 <body><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none;overflow:hidden"><defs><filter id="youmore-vermilion" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
@@ -139,7 +150,7 @@ img{filter:url(#youmore-vermilion)}
 <main id="main">
 <section class="feature" aria-label="おすすめの記事" aria-roledescription="カルーセル"><div class="feature-stage">
 <div class="essay-thumb-strip" id="featured-articles" aria-label="企画記事"><a class="essay-thumb-card" href="essay-sample-2.html" data-lead="雨が上がったばかりの道には、まだ小さな水たまりが残っていた。いつもの景色が少しだけ違って見える。"><span class="essay-thumb-image"><img src="assets/editorial/01_essay_leaves_left.png" alt="" loading="lazy"></span><span class="essay-thumb-title"><span class="essay-thumb-dot" aria-hidden="true"></span>雨上がりの帰り道</span><span class="essay-thumb-caption">2026.11.02</span></a><a class="essay-thumb-card" href="essay-sample.html" data-feature-bg="#344C32" data-lead="いつもと同じ道を歩いていたはずなのに、ふと立ち止まることがある。何かを見つけたわけでも、何かを思い出したわけでもない。"><span class="essay-thumb-image"><img src="assets/editorial/01_essay_leaves.png" alt="" loading="lazy"></span><span class="essay-thumb-title"><span class="essay-thumb-dot" aria-hidden="true"></span>なんでもない日のこと</span><span class="essay-thumb-caption">2026.10.31</span></a></div>
-<div class="feature-controls" hidden><button class="arrow prev" type="button" aria-label="前の記事">←</button><div class="feature-dots" aria-label="記事の選択"></div><button class="arrow next" type="button" aria-label="次の記事">→</button></div>
+<div class="feature-controls" hidden><button class="arrow prev" type="button" aria-label="前の記事">←</button><div class="feature-dots" aria-label="記事の選択"></div><button class="arrow next" type="button" aria-label="次の記事">→</button><button class="rotation-toggle" type="button" aria-label="自動切り替えを停止" title="自動切り替えを停止"><span aria-hidden="true">Ⅱ</span></button></div>
 <p class="sr-only" id="carousel-status" aria-live="polite"></p></div>
 <section id="archive" class="archive" aria-label="記事一覧"><div class="archive-grid"></div><noscript><a href="blog.html">記事一覧</a></noscript></section>
 </section>
@@ -157,7 +168,13 @@ img{filter:url(#youmore-vermilion)}
  const titleOf=c=>c.querySelector('.essay-thumb-title').textContent.trim();
  const dateOf=c=>c.querySelector('.essay-thumb-caption').textContent.trim();
  const normalizeDate=s=>/^\d{4}[.-]\d{2}[.-]\d{2}/.test(s)?s.slice(0,10).replace(/\./g,'-'):'';
- let active=0,touch=null,suppressClick=false;
+ const stage=track.closest('.feature-stage'), rotationToggle=controls.querySelector('.rotation-toggle'), motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let active=-1,touch=null,suppressClick=false,rotationEnabled=!motion.matches,hovering=false,focused=false,rotationTimer=0,transitionId=0;
+ let runningAnimations=[];
+ track.classList.add('is-rotating');
+ function syncRotationButton(){const label=rotationEnabled?'自動切り替えを停止':'自動切り替えを開始';rotationToggle.setAttribute('aria-label',label);rotationToggle.title=label;rotationToggle.querySelector('span').textContent=rotationEnabled?'Ⅱ':'▶';}
+ function scheduleRotation(){clearTimeout(rotationTimer);if(!rotationEnabled||featured.length<2||hovering||focused||touch||document.hidden||document.documentElement.classList.contains('intro-active'))return;rotationTimer=setTimeout(()=>show(active+1),7000);}
+ syncRotationButton();
  for(const card of cards){
    const item=document.createElement('a');item.href=card.getAttribute('href');item.className='archive-card';
    const img=card.querySelector('img').cloneNode();img.loading='lazy';
@@ -175,12 +192,49 @@ img{filter:url(#youmore-vermilion)}
    const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label',(i+1)+'番目の記事：'+heading.textContent);dot.addEventListener('click',()=>show(i,true));dots.append(dot);
  });
  function loadLead(card){if(!card.dataset.needsLead)return;delete card.dataset.needsLead;const url=new URL(card.href,location.href);if(url.origin!==location.origin)return;fetch(url).then(r=>{if(!r.ok)throw Error();return r.text()}).then(html=>{const p=new DOMParser().parseFromString(html,'text/html').querySelector('article p');const text=p?.textContent.trim();if(!text)return;const lead=card.querySelector('.feature-lead');lead.textContent=Array.from(text).slice(0,100).join('')+(Array.from(text).length>100?'…':'');lead.hidden=false;}).catch(()=>{});}
- function show(i,announce=false){active=(i+featured.length)%featured.length;const stage=track.closest('.feature-stage');const background=featured[active].dataset.featureBg;if(background)stage.style.setProperty('--feature-bg',background);else stage.style.removeProperty('--feature-bg');cards.forEach(c=>{c.hidden=c!==featured[active];});[...dots.children].forEach((d,j)=>d.setAttribute('aria-current',String(j===active)));if(announce)status.textContent=(active+1)+' / '+featured.length+'：'+titleOf(featured[active]);loadLead(featured[active]);}
+ function show(i,announce=false){
+   const next=(i+featured.length)%featured.length, previous=featured[active], current=featured[next];
+   clearTimeout(rotationTimer);
+   if(next===active){scheduleRotation();return;}
+   const token=++transitionId;
+   runningAnimations.forEach(a=>a.cancel());runningAnimations=[];
+   const animate=!!previous&&!motion.matches&&typeof current.animate==='function';
+   active=next;
+   const background=current.dataset.featureBg;
+   if(background)stage.style.setProperty('--feature-bg',background);else stage.style.removeProperty('--feature-bg');
+   cards.forEach(c=>{
+     const isCurrent=c===current, isOutgoing=animate&&c===previous;
+     c.hidden=!(isCurrent||isOutgoing);
+     c.classList.toggle('is-current',isCurrent);c.classList.toggle('is-outgoing',isOutgoing);
+     c.inert=!isCurrent;
+     if(isCurrent)c.removeAttribute('aria-hidden');else c.setAttribute('aria-hidden','true');
+   });
+   if(animate){
+     const a=previous.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-in-out',fill:'both'});
+     const b=current.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:800,easing:'ease-in-out',fill:'both'});
+     runningAnimations=[a,b];
+     Promise.allSettled([a.finished,b.finished]).then(()=>{if(token!==transitionId)return;previous.hidden=true;previous.classList.remove('is-outgoing');a.cancel();b.cancel();runningAnimations=[];});
+   }
+   [...dots.children].forEach((d,j)=>d.setAttribute('aria-current',String(j===active)));
+   if(announce)status.textContent=(active+1)+' / '+featured.length+'：'+titleOf(current);
+   loadLead(current);scheduleRotation();
+ }
  show(0);controls.hidden=featured.length<2;
+ rotationToggle.addEventListener('click',()=>{rotationEnabled=!rotationEnabled;syncRotationButton();scheduleRotation();});
+ track.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovering=true;scheduleRotation();}});
+ track.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hovering=false;scheduleRotation();}});
+ stage.addEventListener('focusin',()=>{focused=true;scheduleRotation();});
+ stage.addEventListener('focusout',e=>{if(!stage.contains(e.relatedTarget)){focused=false;scheduleRotation();}});
+ document.addEventListener('visibilitychange',scheduleRotation);
+ if(motion.addEventListener)motion.addEventListener('change',()=>{if(motion.matches){rotationEnabled=false;syncRotationButton();}scheduleRotation();});
+ if(document.documentElement.classList.contains('intro-active')){
+   const introObserver=new MutationObserver(()=>{if(!document.documentElement.classList.contains('intro-active')){introObserver.disconnect();scheduleRotation();}});
+   introObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ }
  controls.querySelector('.prev').addEventListener('click',()=>show(active-1,true));controls.querySelector('.next').addEventListener('click',()=>show(active+1,true));
- track.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touch={x:e.clientX,y:e.clientY,id:e.pointerId};},{passive:true});
- track.addEventListener('pointercancel',()=>touch=null,{passive:true});
- track.addEventListener('pointerup',e=>{if(!touch||e.pointerId!==touch.id)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(featured.length>1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){suppressClick=true;show(active+(dx<0?1:-1),true);setTimeout(()=>suppressClick=false,350);}},{passive:true});
+ track.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touch={x:e.clientX,y:e.clientY,id:e.pointerId};scheduleRotation();}},{passive:true});
+ track.addEventListener('pointercancel',()=>{touch=null;scheduleRotation();},{passive:true});
+ track.addEventListener('pointerup',e=>{if(!touch||e.pointerId!==touch.id)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;scheduleRotation();if(featured.length>1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){suppressClick=true;show(active+(dx<0?1:-1),true);setTimeout(()=>suppressClick=false,350);}},{passive:true});
  track.addEventListener('click',e=>{if(suppressClick){e.preventDefault();suppressClick=false;}},true);
  function openArchive(){if(location.hash==='#archive'){requestAnimationFrame(()=>archive.scrollIntoView({block:'start'}));}}
  window.addEventListener('hashchange',openArchive);openArchive();
