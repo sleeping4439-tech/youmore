@@ -183,6 +183,7 @@ img{filter:url(#youmore-vermilion)}
    item.append(img,title,date);list.append(item);
  }
  featured.forEach((card,i)=>{
+   card.querySelector('img').loading='eager';
    const copy=document.createElement('div');copy.className='feature-copy';
    const title=card.querySelector('.essay-thumb-title'),heading=document.createElement('h2');heading.className=title.className;heading.textContent=title.textContent.trim();
    const date=card.querySelector('.essay-thumb-caption'), time=document.createElement('time');time.className=date.className;time.textContent=date.textContent;const dt=normalizeDate(time.textContent);if(dt)time.dateTime=dt;
