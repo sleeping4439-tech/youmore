@@ -7,8 +7,13 @@
  const API=document.querySelector('meta[name="canvas-api"]').content;
  let color='#252525',shared=[],draft=[],active=null,pointer=null,sheet=null,cursor=0,nextReset=0,clockOffset=0,pending=null,saving=false,syncing=false,resetTimer;
  const overview=document.querySelector('#overview'),hint=document.querySelector('#view-hint');
- let zoom=1,viewX=0,viewY=0,viewMode='draw',centerX=.5,centerY=.5;const PAPER_RATIO=2,AREA_SCALE=Math.SQRT2*2;
- const wall=document.querySelector('#wall');
+ let zoom=1,viewX=0,viewY=0,viewMode='overview',centerX=.5,centerY=.5;const PAPER_RATIO=2,AREA_SCALE=Math.SQRT2*2;
+ const wall=document.querySelector('#wall'),instruction=document.querySelector('#wall-instruction'),intro=document.querySelector('#gesture-intro');
+ const INTRO_KEY='youmore.wall.expandedIntro.v1';let introSeen=false,introTimer=0;
+ try{introSeen=localStorage.getItem(INTRO_KEY)==='1';}catch{}
+ function dismissIntro(){clearTimeout(introTimer);if(intro)intro.hidden=true;}
+ function maybeShowIntro(){if(introSeen||!intro)return;introSeen=true;try{localStorage.setItem(INTRO_KEY,'1');}catch{}intro.hidden=false;introTimer=setTimeout(dismissIntro,4700);}
+ 
  const fingers=new Map();let gesture=null;const TAP_DISTANCE=6;
  const centroid=()=>{const p=[...fingers.values()];return [p.reduce((n,v)=>n+v.x,0)/p.length,p.reduce((n,v)=>n+v.y,0)/p.length];};
  function pan(dx,dy){const r=canvas.getBoundingClientRect(),w=r.width*zoom,h=w/PAPER_RATIO;centerX=viewX+r.width/(2*w)-dx/w;centerY=viewY+r.height/(2*h)-dy/h;layoutView(r);render();}
@@ -21,7 +26,9 @@
  }
  function setView(mode,center=null){
   if(active)end();if(center){centerX=center[0];centerY=center[1];}
-  viewMode=mode;wall.classList.toggle('overview',mode==='overview');
+  const changed=viewMode!==mode;viewMode=mode;wall.classList.toggle('overview',mode==='overview');
+  if(instruction)instruction.hidden=mode!=='overview';
+  if(mode==='overview')dismissIntro();else if(changed)maybeShowIntro();
   canvas.setAttribute('aria-label',mode==='overview'?'壁全体。描きたい場所をタップすると拡大します。':'共有の壁。タップで全体表示。指1本で描き、2本で移動。');
   overview.textContent=mode==='overview'?'描く':'全体';
   overview.setAttribute('aria-label',mode==='overview'?'描画に戻る':'壁全体を見る');
@@ -40,6 +47,7 @@
  function point(e){const r=canvas.getBoundingClientRect();return [Math.max(0,Math.min(1,viewX+(e.clientX-r.left)/(r.width*zoom))),Math.max(0,Math.min(1,viewY+(e.clientY-r.top)/(r.width*zoom/PAPER_RATIO)))].map(v=>Math.round(v*10000)/10000);}
  function end(){if(active)draft.push(active);active=null;pointer=null;render();}
  canvas.addEventListener('pointerdown',e=>{
+  if(viewMode==='draw')dismissIntro();
   if(e.pointerType==='mouse'&&e.button!==0)return;
   fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);
   if(fingers.size>1){
