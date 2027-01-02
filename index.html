@@ -66,8 +66,7 @@ img{filter:url(#youmore-vermilion)}
 .feature-copy .essay-thumb-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:0 0 auto}
 .feature-copy .feature-lead{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-height:0;flex:0 1 auto}
 .feature-copy .essay-thumb-caption{flex:0 0 auto}
-#archive:not(:target){display:none}
-#archive:target{margin-top:26px;scroll-margin-top:20px}
+#archive{margin-top:26px;scroll-margin-top:20px}
 @media(max-width:700px){
  .essay-thumb-card.is-enhanced{height:auto;grid-template-rows:auto clamp(138px,calc(42vw - 20px),160px)}
  .essay-thumb-card.is-enhanced .essay-thumb-image{height:auto;aspect-ratio:1.9/1}
@@ -86,7 +85,7 @@ img{filter:url(#youmore-vermilion)}
 .feature-dots button::after{border-color:#fff}
 .feature-dots button[aria-current="true"]::after{background:#fff;border-color:#fff}
 #main{scroll-margin-top:var(--header-h)}
-#archive:target{scroll-margin-top:calc(var(--header-h) + 20px)}
+#archive{scroll-margin-top:calc(var(--header-h) + 20px)}
 .skip{z-index:60}
 @media(max-width:700px){:root{--header-h:64px}}
 
@@ -123,6 +122,7 @@ img{filter:url(#youmore-vermilion)}
 }
 
 @media(max-width:700px){.essay-thumb-image{border-radius:7px}}
+.archive-heading{font-size:20px;font-weight:700;letter-spacing:.035em;margin:0;line-height:1.5}@media(max-width:700px){.archive-heading{font-size:16px}}
 </style>
 </head>
 <body><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none;overflow:hidden"><defs><filter id="youmore-vermilion" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
@@ -174,7 +174,7 @@ img{filter:url(#youmore-vermilion)}
 <div class="essay-thumb-strip" id="featured-articles" aria-label="企画記事"><a class="essay-thumb-card" href="imazeme.html" data-feature-bg="#57534d" data-lead="今攻め込まれたら隙ありまくりで確実にやられちゃう時。"><span class="essay-thumb-image"><img src="assets/imazeme/thumbnail.webp?v=2" alt="" loading="lazy"></span><span class="essay-thumb-title"><span class="essay-thumb-dot" aria-hidden="true"></span>今攻め</span><span class="essay-thumb-caption">2027.01.02</span></a><a class="essay-thumb-card" href="essay-sample-2.html" data-lead="雨が上がったばかりの道には、まだ小さな水たまりが残っていた。いつもの景色が少しだけ違って見える。"><span class="essay-thumb-image"><img src="assets/editorial/01_essay_leaves_left.png" alt="" loading="lazy"></span><span class="essay-thumb-title"><span class="essay-thumb-dot" aria-hidden="true"></span>雨上がりの帰り道</span><span class="essay-thumb-caption">2026.11.02</span></a><a class="essay-thumb-card" href="essay-sample.html" data-feature-bg="#344C32" data-lead="いつもと同じ道を歩いていたはずなのに、ふと立ち止まることがある。何かを見つけたわけでも、何かを思い出したわけでもない。"><span class="essay-thumb-image"><img src="assets/editorial/01_essay_leaves.png" alt="" loading="lazy"></span><span class="essay-thumb-title"><span class="essay-thumb-dot" aria-hidden="true"></span>なんでもない日のこと</span><span class="essay-thumb-caption">2026.10.31</span></a></div>
 <div class="feature-controls" hidden><button class="arrow prev" type="button" aria-label="前の記事">←</button><div class="feature-dots" aria-label="記事の選択"></div><button class="arrow next" type="button" aria-label="次の記事">→</button><button class="rotation-toggle" type="button" aria-label="自動切り替えを停止" title="自動切り替えを停止"><span aria-hidden="true">Ⅱ</span></button></div>
 <p class="sr-only" id="carousel-status" aria-live="polite"></p></div>
-<section id="archive" class="archive" aria-label="記事一覧"><div class="archive-grid"></div><noscript><a href="blog.html">記事一覧</a></noscript></section>
+<section id="archive" class="archive" aria-labelledby="archive-heading"><h2 id="archive-heading" class="archive-heading">更新コンテンツ</h2><div class="archive-grid"></div><noscript><a href="blog.html">記事一覧</a></noscript></section>
 </section>
 <nav class="more-links" aria-label="その他のコンテンツ">
 <a class="more-link" href="canvas.html"><img src="assets/editorial/canvas-burst.png" loading="lazy" alt=""><span class="more-label"><b>遊</b> / CANVAS</span><span class="more-arrow" aria-hidden="true">→</span></a>
