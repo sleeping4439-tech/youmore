@@ -1,11 +1,13 @@
 (()=>{
  'use strict';
  const canvas=document.querySelector('#sheet'),ctx=canvas.getContext('2d'),status=document.querySelector('#status'),save=document.querySelector('#save');
- const uuid=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');
+ // Version the coordinates using a reserved ID prefix; the worker accepts hexadecimal UUID-shaped IDs.
+ const WALL_V2_PREFIX='a9f1c2d3-';
+ const uuid=()=>{const raw=typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');return WALL_V2_PREFIX+raw.slice(9);};
  const API=document.querySelector('meta[name="canvas-api"]').content;
  let color='#252525',shared=[],draft=[],active=null,pointer=null,sheet=null,cursor=0,nextReset=0,clockOffset=0,pending=null,saving=false,syncing=false,resetTimer;
  const overview=document.querySelector('#overview'),hint=document.querySelector('#view-hint');
- let zoom=1,viewX=0,viewY=0,viewMode='draw',centerX=.5,centerY=.5;const PAPER_RATIO=3,AREA_SCALE=Math.SQRT2*2;
+ let zoom=1,viewX=0,viewY=0,viewMode='draw',centerX=.5,centerY=.5;const PAPER_RATIO=2,AREA_SCALE=Math.SQRT2*2;
  const wall=document.querySelector('#wall');
  const fingers=new Map();let gesture=null;const TAP_DISTANCE=6;
  const centroid=()=>{const p=[...fingers.values()];return [p.reduce((n,v)=>n+v.x,0)/p.length,p.reduce((n,v)=>n+v.y,0)/p.length];};
@@ -31,8 +33,9 @@
  canvas.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setView(viewMode==='overview'?'draw':'overview');}if(viewMode==='draw'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();pan(e.key==='ArrowLeft'?100:e.key==='ArrowRight'?-100:0,e.key==='ArrowUp'?100:e.key==='ArrowDown'?-100:0);}if(e.key==='Escape'){e.preventDefault();setView(viewMode==='overview'?'draw':'overview');}});
  const pointCount=()=>draft.reduce((n,s)=>n+s.points.length,0)+(active?.points.length||0);
  function controls(){save.disabled=saving||sheet===null||(!draft.length&&!pending);document.querySelector('#undo').disabled=saving||!!pending||!draft.length;document.querySelector('#clear').disabled=saving||!!pending||!draft.length;}
- function stroke(s){const w=canvas.clientWidth*zoom,h=w/PAPER_RATIO;ctx.strokeStyle=ctx.fillStyle=s.color==="#ad2334"?"#E94D32":s.color;ctx.lineWidth=w/(1800*AREA_SCALE)*4.4;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();s.points.forEach((p,i)=>i?ctx.lineTo((p[0]-viewX)*w,(p[1]-viewY)*h):ctx.moveTo((p[0]-viewX)*w,(p[1]-viewY)*h));if(s.points.length===1){ctx.arc((s.points[0][0]-viewX)*w,(s.points[0][1]-viewY)*h,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();}else ctx.stroke();}
- function render(){ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);shared.forEach(e=>e.strokes.forEach(stroke));draft.forEach(stroke);if(active)stroke(active);controls();}
+ // Existing 3:1 drawings retain their original proportions in the middle of the taller 2:1 wall.
+ function stroke(s,legacy=false){const mapY=y=>legacy?(y-.5)*(PAPER_RATIO/3)+.5:y;const w=canvas.clientWidth*zoom,h=w/PAPER_RATIO;ctx.strokeStyle=ctx.fillStyle=s.color==="#ad2334"?"#E94D32":s.color;ctx.lineWidth=w/(1800*AREA_SCALE)*4.4;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();s.points.forEach((p,i)=>i?ctx.lineTo((p[0]-viewX)*w,(mapY(p[1])-viewY)*h):ctx.moveTo((p[0]-viewX)*w,(mapY(p[1])-viewY)*h));if(s.points.length===1){ctx.arc((s.points[0][0]-viewX)*w,(mapY(s.points[0][1])-viewY)*h,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();}else ctx.stroke();}
+ function render(){ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);shared.forEach(e=>e.strokes.forEach(s=>stroke(s,!e.id.startsWith(WALL_V2_PREFIX))));draft.forEach(s=>stroke(s));if(active)stroke(active);controls();}
  function size(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);if(!r.width||!r.height)return;layoutView(r);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);render();}
  function point(e){const r=canvas.getBoundingClientRect();return [Math.max(0,Math.min(1,viewX+(e.clientX-r.left)/(r.width*zoom))),Math.max(0,Math.min(1,viewY+(e.clientY-r.top)/(r.width*zoom/PAPER_RATIO)))].map(v=>Math.round(v*10000)/10000);}
  function end(){if(active)draft.push(active);active=null;pointer=null;render();}
