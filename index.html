@@ -19,7 +19,7 @@
 }catch(e){}})();
 </script>
 <style>
-:root{--paper:#faf8f4;--feature-bg:#F2E4B7;--ink:#1c1918;--red:#B83D28;--line:#292524;--muted:#6a625d;--pad:clamp(22px,5vw,72px)}
+:root{--paper:#faf8f4;--feature-bg:#8D641F;--header-h:86px;--ink:#1c1918;--red:#B83D28;--line:#292524;--muted:#6a625d;--pad:clamp(22px,5vw,72px)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;-webkit-text-size-adjust:100%}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:5px}[hidden]{display:none!important}img{display:block;max-width:100%}
 .wrap{max-width:1440px;margin:0 auto;padding:0 var(--pad)}.skip{position:absolute;left:16px;top:-100px;background:var(--paper);z-index:10;padding:12px}.skip:focus{top:12px}
 .topbar{min-height:86px;display:flex;align-items:center;justify-content:space-between;gap:20px}
@@ -74,6 +74,27 @@ img{filter:url(#youmore-vermilion)}
  .feature-copy{height:100%;padding:0 0 4px;gap:8px;justify-content:flex-start}
 }
 
+
+/* Floating masthead: its palette follows the feature / paper boundary. */
+.topbar{position:sticky;top:0;z-index:50;isolation:isolate;color:#fff;background:var(--feature-bg)}
+.topbar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--feature-bg);box-shadow:0 0 0 100vmax var(--feature-bg);clip-path:inset(0 -100vmax);pointer-events:none}
+.topbar.is-light{color:var(--ink);background:var(--paper)}
+.topbar.is-light::before{background:var(--paper);box-shadow:0 0 0 100vmax var(--paper)}
+.brand-logo-color{display:none}
+.topbar.is-light .brand-logo-color{display:inline}
+.topbar.is-light .brand-logo-reverse{display:none}
+.topnav a:hover{color:inherit;opacity:.75}
+.topbar a:focus-visible,.feature-stage a:focus-visible,.feature-controls button:focus-visible{outline-color:currentColor}
+.feature-stage{color:#fff}
+.feature-stage .essay-thumb-caption{color:#fff4df}
+.feature-controls button:hover{color:#fff;opacity:.75}
+.feature-dots button::after{border-color:#fff}
+.feature-dots button[aria-current="true"]::after{background:#fff;border-color:#fff}
+#main{scroll-margin-top:var(--header-h)}
+#archive:target{scroll-margin-top:calc(var(--header-h) + 20px)}
+.skip{z-index:60}
+@media(max-width:700px){:root{--header-h:64px}}
+
 </style>
 </head>
 <body><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none;overflow:hidden"><defs><filter id="youmore-vermilion" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
@@ -119,7 +140,7 @@ img{filter:url(#youmore-vermilion)}
 </script>
 <a class="skip" href="#main">本文へ</a>
 <div class="wrap">
-<header class="topbar"><h1 class="brand"><a href="index.html" aria-label="ゆうもれ トップ"><svg class="brand-logo" viewBox="0 0 1953 805" role="img" aria-label="ゆうもれ"><defs><mask id="small-logo-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1953" height="805"><rect width="1953" height="805" fill="white"/><path d="M1055 570 C1040 609 990 652 990 691 C990 728 1019 755 1055 755 C1091 755 1120 728 1120 691 C1120 652 1070 609 1055 570 Z" fill="black"/></mask></defs><g mask="url(#small-logo-cutout)"><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="#E94D32"/><image href="assets/editorial/logo_wordmark_ink.png" width="1953" height="805"/></g></svg></a></h1><nav class="topnav" aria-label="メインナビゲーション"><a href="canvas.html" aria-label="遊 CANVAS">遊</a><a href="about.html" aria-label="在 ABOUT">在</a></nav></header>
+<header class="topbar"><h1 class="brand"><a href="index.html" aria-label="ゆうもれ トップ"><svg class="brand-logo" viewBox="0 0 1953 805" role="img" aria-label="ゆうもれ"><defs><mask id="small-logo-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1953" height="805"><rect width="1953" height="805" fill="white"/><path d="M1055 570 C1040 609 990 652 990 691 C990 728 1019 755 1055 755 C1091 755 1120 728 1120 691 C1120 652 1070 609 1055 570 Z" fill="black"/></mask><mask id="brand-white-knockout" maskUnits="userSpaceOnUse" x="0" y="0" width="1953" height="805" style="mask-type:luminance"><rect width="1953" height="805" fill="white"/><image href="assets/editorial/logo_wordmark_ink.png" width="1953" height="805" style="filter:brightness(0)"/></mask><mask id="brand-white-outside" maskUnits="userSpaceOnUse" x="0" y="0" width="1953" height="805" style="mask-type:luminance"><rect width="1953" height="805" fill="white"/><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="black"/></mask></defs><g class="brand-logo-color" mask="url(#small-logo-cutout)"><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="#E94D32"/><image href="assets/editorial/logo_wordmark_ink.png" width="1953" height="805"/></g><g class="brand-logo-reverse" mask="url(#small-logo-cutout)"><g mask="url(#brand-white-knockout)"><ellipse cx="974.707" cy="393.378" rx="362.94" ry="368.556" fill="#fff"/></g><g mask="url(#brand-white-outside)"><image href="assets/editorial/logo_wordmark_ink.png" width="1953" height="805" style="filter:brightness(0) invert(1)"/></g></g></svg></a></h1><nav class="topnav" aria-label="メインナビゲーション"><a href="canvas.html" aria-label="遊 CANVAS">遊</a><a href="about.html" aria-label="在 ABOUT">在</a></nav></header>
 <main id="main">
 <section class="feature" aria-label="おすすめの記事" aria-roledescription="カルーセル"><div class="feature-stage">
 <div class="essay-thumb-strip" id="featured-articles" aria-label="企画記事"><a class="essay-thumb-card" href="essay-sample-2.html" data-lead="雨が上がったばかりの道には、まだ小さな水たまりが残っていた。いつもの景色が少しだけ違って見える。"><span class="essay-thumb-image"><img src="assets/editorial/01_essay_leaves_left.png" alt="" loading="lazy"></span><span class="essay-thumb-title"><span class="essay-thumb-dot" aria-hidden="true"></span>雨上がりの帰り道</span><span class="essay-thumb-caption">2026.11.02</span></a><a class="essay-thumb-card" href="essay-sample.html" data-lead="いつもと同じ道を歩いていたはずなのに、ふと立ち止まることがある。何かを見つけたわけでも、何かを思い出したわけでもない。"><span class="essay-thumb-image"><img src="assets/editorial/01_essay_leaves.png" alt="" loading="lazy"></span><span class="essay-thumb-title"><span class="essay-thumb-dot" aria-hidden="true"></span>なんでもない日のこと</span><span class="essay-thumb-caption">2026.10.31</span></a></div>
@@ -168,6 +189,20 @@ img{filter:url(#youmore-vermilion)}
  track.addEventListener('click',e=>{if(suppressClick){e.preventDefault();suppressClick=false;}},true);
  function openArchive(){if(location.hash==='#archive'){requestAnimationFrame(()=>archive.scrollIntoView({block:'start'}));}}
  window.addEventListener('hashchange',openArchive);openArchive();
+})();
+</script>
+<script>
+(()=>{
+ const header=document.querySelector('.topbar'), feature=document.querySelector('.feature-stage');
+ if(!header||!feature)return;
+ let pending=false;
+ function update(){pending=false;const boundary=feature.getBoundingClientRect().bottom;const bottom=header.getBoundingClientRect().bottom;header.classList.toggle('is-light',boundary<=bottom);}
+ function schedule(){if(!pending){pending=true;requestAnimationFrame(update);}}
+ addEventListener('scroll',schedule,{passive:true});
+ addEventListener('resize',schedule,{passive:true});
+ addEventListener('pageshow',schedule);
+ if('ResizeObserver' in window){const observer=new ResizeObserver(schedule);observer.observe(feature);observer.observe(header);}
+ update();
 })();
 </script>
 </body></html>
